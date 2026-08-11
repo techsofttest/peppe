@@ -6,7 +6,6 @@ interface ContactResponse {
     badge: string;
     title: string;
     description: string;
-    image: string;
   };
 }
 export default function FAQBanner({cta}:ContactResponse) {

@@ -23,7 +23,7 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "www.techsoftwebsolutions.com",
-        pathname: "/techsoft/demo/peppe/public/uploads/**",
+        pathname: "/techsoft/demo/peppe_backend/public/uploads/**",
       },
     ],
   },

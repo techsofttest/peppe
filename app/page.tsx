@@ -25,24 +25,11 @@ interface Metric {
   label: string;
   value: number;
 }
-interface PointerItem {
-  title: string;
-  desc: string;
-  x: string;
-  y: string;
-  linePath: string;
-  tooltipStyle?: {
-    left?: string;
-    top?: string;
-    [key: string]: string | undefined;
-  };
-}
 
 interface Customized {
     title: string;
     description: string;
     image: string;
-      pointers?: PointerItem[];
   };
    interface ProjectItem {
   title: string;
@@ -59,6 +46,7 @@ interface ProductResponse {
   philosophy: {
     badge: string;
     title: string;
+    quote: string;
     description: string;
     image: string;
   };
@@ -78,11 +66,7 @@ interface ProductResponse {
   metrics: Metric[];
   project?: ProjectItem[];
   testimony:TestimonialItem[];
-  stages:{
-  num: string;
-  icon: string;
-  desc: string;
-  title: string;}[];
+  stages:[];
     cta:{
     badge: string;
     title: string;
@@ -99,7 +83,9 @@ async function getSEO(): Promise<ProductResponse> {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
   const res = await fetch(`${baseUrl}/pages`, {
-    cache: "no-store",
+   next: {
+      revalidate: 60,
+    },
   });
 
   if (!res.ok) {

@@ -16,7 +16,6 @@ interface CTAData {
   badge: string;
   title: string;
   description: string;
-  image: string;
 }
 
 interface BlogResponse {
@@ -33,7 +32,9 @@ async function getBlogData(): Promise<BlogResponse> {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
   const res = await fetch(`${baseUrl}/blog`, {
-    cache: "no-store",
+next: {
+      revalidate: 60,
+    },
   });
 
   if (!res.ok) {

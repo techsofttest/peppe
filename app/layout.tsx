@@ -40,10 +40,11 @@ export const metadata: Metadata = {
 async function getSEO(): Promise<ProductResponse> {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
-  const res = await fetch(`${baseUrl}/layout`, {
-    cache: "no-store",
+    const res = await fetch(`${baseUrl}/layout`, {
+    next: {
+      revalidate: 60,
+    },
   });
-
   if (!res.ok) {
     throw new Error("Failed to fetch SEO data");
   }

@@ -31,7 +31,9 @@ async function getSEO(): Promise<ProductResponse> {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
   const res = await fetch(`${baseUrl}/project`, {
-    cache: "no-store",
+next: {
+      revalidate: 60,
+    },
   });
 
   if (!res.ok) {

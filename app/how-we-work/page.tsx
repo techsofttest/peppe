@@ -32,7 +32,9 @@ async function getServiceData(): Promise<ServiceResponse> {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
   const res = await fetch(`${baseUrl}/service`, {
-    cache: "no-store",
+   next: {
+      revalidate: 60,
+    },
   });
 
   if (!res.ok) {
@@ -70,7 +72,7 @@ export default async function HowWeWorkPage() {
   return (
     <>
       {/* Horizontal / Vertical Slider Coordinator */}
-      <HowWeWorkSlider stages={data?.service||[]} />
+      <HowWeWorkSlider stages={data?.service ?? []} />
 
       {/* newsletter CTA */}
       <CTA  cta={data?.cta} />

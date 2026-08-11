@@ -25,7 +25,9 @@ async function getContactData(): Promise<ContactResponse> {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
   const res = await fetch(`${baseUrl}/faq`, {
-    cache: "no-store",
+  next: {
+      revalidate: 60,
+    },
   });
 
   if (!res.ok) {
@@ -78,7 +80,7 @@ export default async function FAQPage() {
         <FAQAccordion items={data?.faq ?? [] } />
 
         {/* Call to Action Banner Below FAQ Section */}
-        <FAQBanner cta={data?.cta ?? { badge: "", title: "", description: "", image: "" }} />
+        <FAQBanner cta={data?.cta ?? { badge: "", title: "", description: "", image:""}} />
       </main>
     </>
   );

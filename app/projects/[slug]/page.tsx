@@ -68,7 +68,9 @@ useEffect(() => {
       const res = await fetch(
         `${baseUrl}/project/${slug}`,
         {
-          cache: "no-store",
+         next: {
+      revalidate: 60,
+    },
         }
       );
 
