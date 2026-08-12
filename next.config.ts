@@ -7,6 +7,16 @@ const nextConfig: NextConfig = {
     },
   },
 
+  async rewrites() {
+    return [
+      {
+        source: "/api-proxy/:path*",
+        destination:
+          "https://www.techsoftwebsolutions.com/techsoft/demo/peppe_backend/public/api/:path*",
+      },
+    ];
+  },
+
   images: {
     unoptimized: true, // Change to false if you want Next.js optimization
     remotePatterns: [
