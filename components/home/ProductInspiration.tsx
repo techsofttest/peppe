@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Pointer from "@/components/ui/Pointer";
 import CarouselButton from "@/components/ui/CarouselButton";
 
-// --- Data ---
-type Pointer = {
+type PointerData = {
   x: string;
   y: string;
   title: string;
@@ -15,131 +14,67 @@ type Pointer = {
   tooltipDir: "left" | "right" | "top";
 };
 
-type Slide = {
-  id: number;
+type Banner = {
+  title: string;
+  description: PointerData[];
   image: string;
-  alt: string;
-  pointers: Pointer[];
 };
-
-const slides: Slide[] = [
-  {
-    id: 1,
-    image:
-      "/hero-section/h1.png",
-    alt: "Luxury living room with modern furniture",
-    pointers: [
-      {
-        x: "18%",
-        y: "62%",
-        title: "Wooden Cupboard",
-        category: "Storage",
-        desc: "Handcrafted wooden storage cupboard.",
-        tooltipDir: "right",
-      },
-      {
-        x: "48%",
-        y: "70%",
-        title: "Dining Table",
-        category: "Dining",
-        desc: "Handcrafted wooden dining table.",
-        tooltipDir: "top",
-      },
-      {
-        x: "82%",
-        y: "75%",
-        title: "Table with Drawer",
-        category: "Tables",
-        desc: "Custom wooden table featuring integrated storage drawer.",
-        tooltipDir: "left",
-      },
-    ],
-  },
-  {
-    id: 2,
-    image:
-      "/hero-section/h2.png",
-    alt: "Elegant bedroom interior design",
-    pointers: [
-      {
-        x: "35%",
-        y: "70%",
-        title: "Bed",
-        category: "Bedroom",
-        desc: "Bespoke handcrafted wooden bed.",
-        tooltipDir: "right",
-      },
-      {
-        x: "60%",
-        y: "75%",
-        title: "Bedroom Chair",
-        category: "Seating",
-        desc: "Comfortable accent chair for the bedroom.",
-        tooltipDir: "left",
-      },
-    ],
-  },
-  {
-    id: 3,
-    image:
-      "/hero-section/h3.png",
-    alt: "Modern interior design with premium mirror",
-    pointers: [
-      {
-        x: "50%",
-        y: "65%",
-        title: "Premium Mirror",
-        category: "Decor",
-        desc: "Architectural premium mirror feature.",
-        tooltipDir: "top",
-      },
-      {
-        x: "15%",
-        y: "60%",
-        title: "Window Curtain",
-        category: "Decor",
-        desc: "Custom window curtains designed for ambient lighting control.",
-        tooltipDir: "right",
-      },
-    ],
-  },
-  {
-    id: 4,
-    image:
-      "/hero-section/h4.png",
-    alt: "Kitchen dining & work area fit-out",
-    pointers: [
-      {
-        x: "52%",
-        y: "65%",
-        title: "Kitchen Dining Table",
-        category: "Dining",
-        desc: "Custom kitchen dining table setup.",
-        tooltipDir: "top",
-      },
-      {
-        x: "12%",
-        y: "78%",
-        title: "Kitchen Work Area",
-        category: "Kitchen",
-        desc: "Dedicated kitchen workstation counter & cabinetry.",
-        tooltipDir: "right",
-      },
-    ],
-  },
-];
-
-
 
 export default function ProductInspiration() {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [banners, setBanners] = useState<Banner[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const prev = () =>
-    setCurrentSlide((p) => (p - 1 + slides.length) % slides.length);
-  const next = () =>
-    setCurrentSlide((p) => (p + 1) % slides.length);
+  useEffect(() => {
+    const fetchBanners = async () => {
+      try {
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
-  const slide = slides[currentSlide];
+        const response = await fetch(`${baseUrl}/pages`);
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch banner data");
+        }
+
+        const data = await response.json();
+
+        console.log("Banner API response:", data);
+
+        setBanners(data.banner || []);
+      } catch (error) {
+        console.error("Error fetching banner data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchBanners();
+  }, []);
+
+  const prev = () => {
+    setCurrentSlide((p) =>
+      p === 0 ? banners.length - 1 : p - 1
+    );
+  };
+
+  const next = () => {
+    setCurrentSlide((p) =>
+      p === banners.length - 1 ? 0 : p + 1
+    );
+  };
+
+  if (loading) {
+    return (
+      <section
+        id="inspiration"
+        className="hidden md:block w-full aspect-[16/9] bg-zinc-950"
+      />
+    );
+  }
+
+  if (!banners.length) {
+    return null;
+  }
 
   return (
     <section
@@ -153,36 +88,43 @@ export default function ProductInspiration() {
         </span>
       </div>
 
-      {/* Slide counter */}
+      {/* Slide Counter */}
       <div className="absolute top-6 right-8 z-30">
         <span className="text-white text-[10px] tracking-[0.3em] font-medium uppercase tabular-nums">
-          {String(currentSlide + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
+          {String(currentSlide + 1).padStart(2, "0")} /{" "}
+          {String(banners.length).padStart(2, "0")}
         </span>
       </div>
 
-      {/* Fullscreen Slide Image */}
+      {/* Image Container */}
       <div className="relative w-full aspect-[16/9] max-w-[1920px] mx-auto select-none">
-        {slides.map((s, i) => (
+
+        {banners.map((banner, i) => (
           <div
-            key={s.id}
-            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${i === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0"
-              }`}
+            key={i}
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+              i === currentSlide
+                ? "opacity-100 z-10"
+                : "opacity-0 z-0"
+            }`}
           >
+            {/* Banner Image */}
             <Image
-              src={s.image}
-              alt={s.alt}
+              src={banner.image}
+              alt={banner.title}
               fill
               priority={i === 0}
               sizes="100vw"
               className="object-cover"
             />
-            {/* Subtle dark gradient overlay for legibility */}
+
+            {/* Dark Gradient */}
             <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/40 via-transparent to-zinc-950/20 z-10" />
 
-            {/* Hotspot Pointers — only active on current slide */}
+            {/* Hotspot Pointers */}
             {i === currentSlide && (
               <div className="absolute inset-0 z-20">
-                {s.pointers.map((pointer, pi) => (
+                {banner.description?.map((pointer, pi) => (
                   <Pointer
                     key={pi}
                     x={pointer.x}
@@ -198,7 +140,7 @@ export default function ProductInspiration() {
           </div>
         ))}
 
-        {/* Prev Arrow */}
+        {/* Previous Arrow */}
         <CarouselButton
           direction="prev"
           onClick={prev}
@@ -214,17 +156,18 @@ export default function ProductInspiration() {
           className="!absolute !right-4 md:!right-6 !left-auto !top-1/2 -translate-y-1/2 z-30"
         />
 
-        {/* Dot indicators */}
+        {/* Dot Indicators */}
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
-          {slides.map((_, i) => (
+          {banners.map((_, i) => (
             <button
               key={i}
               onClick={() => setCurrentSlide(i)}
               aria-label={`Go to slide ${i + 1}`}
-              className={`h-0.5 transition-all duration-300 rounded-full ${i === currentSlide
-                ? "w-8 bg-white"
-                : "w-3 bg-white/40 hover:bg-white/60"
-                }`}
+              className={`h-0.5 transition-all duration-300 rounded-full ${
+                i === currentSlide
+                  ? "w-8 bg-white"
+                  : "w-3 bg-white/40 hover:bg-white/60"
+              }`}
             />
           ))}
         </div>
